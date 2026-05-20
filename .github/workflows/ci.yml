@@ -15,3 +15,5 @@ jobs:
         run: make test
       - name: Run analyzer smoke test
         run: python3 tools/analyze_patterns.py --sets 64 --ways 4 --line-size 64
+      - name: Run scenario smoke test
+        run: python3 tools/scenario_sim.py --all

@@ -80,6 +80,16 @@ class CacheTraceTests(unittest.TestCase):
         finally:
             path.unlink(missing_ok=True)
 
+    def test_scenario_runner_smoke(self):
+        proc = subprocess.run(
+            ["python3", str(ROOT / "tools" / "scenario_sim.py"), "--scenario", "bitcoin-farm"],
+            check=True,
+            text=True,
+            capture_output=True,
+        )
+        self.assertIn("Scenario: 100 Bitcoin ASIC miners", proc.stdout)
+        self.assertIn("Simulation result", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

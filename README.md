@@ -20,6 +20,7 @@ The project is designed for a CS graduate summer intern portfolio: it demonstrat
 ├── tools/                # Python trace generation and analysis
 ├── tests/                # Python integration tests
 ├── traces/               # Small checked-in example traces
+├── docs/                 # Scenario assumptions and resource estimates
 ├── .github/workflows/    # CI
 ├── Makefile
 └── README.md
@@ -37,6 +38,26 @@ python3 tools/generate_trace.py --pattern col-major --rows 128 --cols 128 --out 
 
 python3 tools/analyze_patterns.py --sets 64 --ways 4 --line-size 64
 ```
+
+## Scenario Simulations
+
+The project also includes practical use-case scenarios that explain how cache behavior matters differently across consumer, mining, and AI-compute environments.
+
+```bash
+make
+python3 tools/scenario_sim.py --all
+python3 tools/scenario_sim.py --scenario gaming-pc
+python3 tools/scenario_sim.py --scenario bitcoin-farm
+python3 tools/scenario_sim.py --scenario ai-gpu-company
+```
+
+The scenarios are:
+
+- **Personal home gaming PC:** cache helps keep per-frame game state, transforms, and draw-preparation data close to the CPU.
+- **100 Bitcoin ASIC miners:** ASIC hashing is not CPU-cache-bound; cache is mainly useful for controller firmware, telemetry, logs, and pool-job metadata.
+- **Small AI company GPU compute:** cache and memory locality matter in CPU data loaders and GPU-style tiled/coalesced tensor access.
+
+See `docs/scenario_assumptions.md` for resource estimates and assumptions.
 
 ## Trace Format
 
