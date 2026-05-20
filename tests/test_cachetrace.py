@@ -82,12 +82,12 @@ class CacheTraceTests(unittest.TestCase):
 
     def test_scenario_runner_smoke(self):
         proc = subprocess.run(
-            ["python3", str(ROOT / "tools" / "scenario_sim.py"), "--scenario", "bitcoin-farm"],
+            ["python3", str(ROOT / "tools" / "scenario_sim.py"), "--scenario", "hpc-supercomputer"],
             check=True,
             text=True,
             capture_output=True,
         )
-        self.assertIn("Scenario: 100 Bitcoin ASIC miners", proc.stdout)
+        self.assertIn("Scenario: HPC supercomputer scientific simulation", proc.stdout)
         self.assertIn("Simulation result", proc.stdout)
 
 

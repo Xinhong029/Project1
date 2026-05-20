@@ -42,20 +42,21 @@ SCENARIOS: dict[str, Scenario] = {
             "are walked sequentially or kept in compact arrays."
         ),
     ),
-    "bitcoin-farm": Scenario(
-        key="bitcoin-farm",
-        name="100 Bitcoin ASIC miners",
-        cache_sets=256,
-        cache_ways=4,
+    "hpc-supercomputer": Scenario(
+        key="hpc-supercomputer",
+        name="HPC supercomputer scientific simulation",
+        cache_sets=131072,
+        cache_ways=16,
         line_size=64,
         resource_estimate=(
-            "100 Antminer-class SHA-256 ASICs; using S21 XP-class air-cooled units as a reference, "
-            "about 27 PH/s total hashrate and about 365 kW miner wall power before facility cooling."
+            "A Frontier-like supercomputer node has 1 AMD EPYC CPU and 4 AMD MI250X accelerators. "
+            "A full Frontier-class system has thousands of nodes, more than 37,000 GPUs, and "
+            "multi-petabyte memory across CPU DDR and GPU HBM."
         ),
         cache_story=(
-            "The mining chips do the SHA-256 work in ASIC pipelines, so general CPU cache is not "
-            "the performance bottleneck. Cache is more relevant for controller firmware, pool protocol "
-            "messages, status polling, fan data, and hardware-error log processing."
+            "Scientific codes often update huge grids or sparse matrices. Cache is used differently "
+            "from gaming because each node repeatedly streams through subdomains, reuses neighbor cells, "
+            "and exchanges boundary data with other nodes."
         ),
     ),
     "ai-gpu-company": Scenario(
@@ -81,8 +82,8 @@ SCENARIOS: dict[str, Scenario] = {
 def generate_trace(scenario: str, out: Path) -> None:
     if scenario == "gaming-pc":
         generate_gaming_trace(out)
-    elif scenario == "bitcoin-farm":
-        generate_bitcoin_controller_trace(out)
+    elif scenario == "hpc-supercomputer":
+        generate_hpc_trace(out)
     elif scenario == "ai-gpu-company":
         generate_ai_trace(out)
     else:
@@ -105,21 +106,29 @@ def generate_gaming_trace(out: Path) -> None:
                 f.write(f"R 0x{address:x} 8\n")
 
 
-def generate_bitcoin_controller_trace(out: Path) -> None:
+def generate_hpc_trace(out: Path) -> None:
     base = 0x20000000
-    miner_status = base
-    error_ring = base + 0x100000
-    pool_jobs = base + 0x200000
+    current_grid = base
+    next_grid = base + 0x40000000
+    halo_buffer = base + 0x80000000
+    nx = 384
+    ny = 384
+    elem_size = 8
     with out.open("w", encoding="utf-8") as f:
-        f.write("# bitcoin farm controller: polling, logs, and pool job metadata\n")
-        for tick in range(600):
-            for miner in range(100):
-                f.write(f"R 0x{miner_status + miner * 128:x} 32\n")
-                if (tick + miner) % 19 == 0:
-                    f.write(f"W 0x{error_ring + ((tick * 100 + miner) % 8192) * 64:x} 32\n")
-            if tick % 10 == 0:
-                for word in range(64):
-                    f.write(f"R 0x{pool_jobs + word * 8:x} 8\n")
+        f.write("# HPC stencil: grid update with neighbor reuse and halo exchange\n")
+        for step in range(4):
+            for y in range(1, ny - 1):
+                for x in range(1, nx - 1):
+                    center = (y * nx + x) * elem_size
+                    f.write(f"R 0x{current_grid + center:x} 8\n")
+                    f.write(f"R 0x{current_grid + center - elem_size:x} 8\n")
+                    f.write(f"R 0x{current_grid + center + elem_size:x} 8\n")
+                    f.write(f"R 0x{current_grid + center - nx * elem_size:x} 8\n")
+                    f.write(f"R 0x{current_grid + center + nx * elem_size:x} 8\n")
+                    f.write(f"W 0x{next_grid + center:x} 8\n")
+            for i in range(nx):
+                f.write(f"R 0x{next_grid + i * elem_size:x} 8\n")
+                f.write(f"W 0x{halo_buffer + (step * nx + i) * elem_size:x} 8\n")
 
 
 def generate_ai_trace(out: Path) -> None:
@@ -189,10 +198,11 @@ def interpret(scenario: str, metrics: dict[str, str]) -> str:
             "Higher hit rate means frame-update data is staying near the CPU. If misses rise, "
             "use compact arrays, reduce pointer chasing, and batch work by component or material."
         )
-    if scenario == "bitcoin-farm":
+    if scenario == "hpc-supercomputer":
         return (
-            "The controller workload is modest compared with ASIC hashing. Cache mainly helps keep "
-            "telemetry polling and error-log processing cheap; facility power and cooling dominate."
+            "Stencil-style scientific code benefits from spatial locality and neighbor-cell reuse, "
+            "but the working set is much larger than cache. Use tiling, domain decomposition, and "
+            "communication/computation overlap to reduce memory and network stalls."
         )
     if scenario == "ai-gpu-company":
         pressure = "high" if hit_rate < 70.0 or evictions > 10000 else "moderate"

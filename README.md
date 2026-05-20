@@ -47,14 +47,14 @@ The project also includes practical use-case scenarios that explain how cache be
 make
 python3 tools/scenario_sim.py --all
 python3 tools/scenario_sim.py --scenario gaming-pc
-python3 tools/scenario_sim.py --scenario bitcoin-farm
+python3 tools/scenario_sim.py --scenario hpc-supercomputer
 python3 tools/scenario_sim.py --scenario ai-gpu-company
 ```
 
 The scenarios are:
 
 - **Personal home gaming PC:** cache helps keep per-frame game state, transforms, and draw-preparation data close to the CPU.
-- **100 Bitcoin ASIC miners:** ASIC hashing is not CPU-cache-bound; cache is mainly useful for controller firmware, telemetry, logs, and pool-job metadata.
+- **HPC supercomputer scientific simulation:** cache helps each node reuse grid cells and boundary data while working through large scientific arrays.
 - **Small AI company GPU compute:** cache and memory locality matter in CPU data loaders and GPU-style tiled/coalesced tensor access.
 
 See `docs/scenario_assumptions.md` for resource estimates and assumptions.
