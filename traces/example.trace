@@ -1,0 +1,6 @@
+# A tiny example with spatial locality and one write.
+R 0x1000 4
+R 0x1004 4
+R 0x1008 4
+W 0x1040 8
+R 0x1000 4
